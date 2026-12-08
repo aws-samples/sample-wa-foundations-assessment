@@ -1,4 +1,8 @@
-<!-- markdownlint-configure-file {"MD033":false} -->
+<!-- markdownlint-configure-file {"MD033":false,"MD013":false} -->
+<!-- MD013 (line length) is disabled for this file: Japanese prose is kept
+     as single logical lines per paragraph/list item, because a mid-paragraph
+     line break renders as a visible space between adjacent Japanese
+     characters. Re-wrapping at 80 columns would reintroduce that bug. -->
 
 # AWS Well-Architected Foundations Assessment (WAFA)
 
@@ -6,7 +10,7 @@
 
 ![License: MIT-0](https://img.shields.io/badge/License-MIT--0-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg) ![Tests](https://img.shields.io/badge/tests-331%20passing-brightgreen.svg)
 
-WAFA はオープンソースの AWS Foundation 評価ツールです。評価チェックは read / list / describe 系の API を使用し、評価を実行したアカウントの組織レベル設定と選択したリソースを評価します。対応可能な HTML 成熟度レポートを、優先づけられた改善提案とともに生成します。
+WAFA はオープンソースの AWS Foundation 評価ツールです。評価チェックは read / list / describe 系の API を使用し、評価を実行したアカウントの組織レベル設定と選択したリソースを評価します。実用的な HTML 成熟度レポートを、優先づけられた改善提案とともに生成します。
 
 AWS Organizations の管理アカウントから実行した場合、WAFA は組織チェックとアカウントチェックの全セットを実行します。現時点では、すべてのメンバーアカウントへのロールの引き受け(assume role)やメンバーアカウントのリソース検査は行いません。
 
@@ -67,7 +71,7 @@ WAFA を、ランディングゾーン成熟度のベンチマーク、Well-Arch
 
 管理アカウントから実行した場合、WAFA は評価と同時に組織の構造 (すべての OU、各 OU に属するアカウント、各レベルに付与されたポリシー)も記録します。これは HTML レポート内の **Organization Map** セクション、および `wafa-org-map.csv` として出力されます。root、OU、アカウントごとの行があり、直接アタッチされた SCP、RCP、その他のポリシータイプの列を持ちます。
 
-`wafa-org-map.csv` は実行ごとに出力されます。マップが存在しない実行 (例えばメンバーアカウントやスタンドアロンアカウントでの実行、マップを構築できなかった場合)では、このファイルにはヘッダーとその理由を示す 1 行の `Not available` が含まれます。そのため、実行は常に同じディレクトリまたは S3 プレフィックス内の前回実行のマップを置き換え、旧レポートが新しいレポートの脇に残されることはありません。
+`wafa-org-map.csv` は実行ごとに出力されます。マップが存在しない実行 (例えばメンバーアカウントやスタンドアロンアカウントでの実行、マップを構築できなかった場合)では、このファイルにはヘッダーとその理由を示す 1 行の `Not available` が含まれます。そのため、実行は常に同じディレクトリまたは S3 プレフィックス内の前回実行のマップを置き換え、古いマップが新しいレポートの脇に残ることはありません。
 
 組織マップは**情報提供のみ**を目的としており、チェック結果や成熟度レベルには影響しません。同じサービスを対象としたスコア化されたビューは、OU とポリシータイプのチェック箇所に存在します。
 
@@ -109,10 +113,6 @@ WAFA は、このリポジトリに実装されたチェックに基づく、プ
 - **レベル 2 — Established:** 組織、管理アカウント、4 つ以上のアカウント、 1 つ以上の認識済みの OU が存在する。
 - **レベル 3 — Intermediate:** レベル 2 に加えて、SCP、Security OU、 Control Tower、タグポリシー、CloudTrail 統合とトレイル、Config レコーダー、IAM Identity Center が存在する。
 - **レベル 4 — Advanced:** レベル 3 に加えて、10 種類すべての組織サービス統合、Backup および Resource Control Policies、Control Tower のドリフトとバージョンチェックが存在し、そして評価対象アカウントに IAM ユーザー、 EC2 インスタンス、VPC が存在しないこと。
-  > 訳注: ここでの「評価対象アカウント」は、レベル4の他の条件(組織サービス
-  > 統合など)が管理アカウントでしか満たせないため、実質的に管理アカウントを
-  > 指します。メンバーアカウントおよびスタンドアロンアカウントでは、成熟度
-  > レベルは常にレベル1に固定されます。
 - **レベル 5 — Expert:** 現在の Phase 1 実装が返すすべてのチェックが complete である。
 
 スコアを決定するのは実装済みのチェックのみです。成熟度ラベルの説明は目安であり、AWS 環境のすべての特性を捉えているとは限りません。メンバーアカウントまたはスタンドアロンアカウントからの成熟度結果は、組織全体のチェックが実行されないため暫定的なものです。
@@ -370,9 +370,6 @@ aws s3 rb \
 - **SNS:** オプションの通知トピックとサブスクリプションを管理する。
 
 評価実行ロールは、デプロイ ID よりも制限されています。評価チェックは read / list / describe のアクションのみを使用します。このロールは加えて、指定されたソースバケット内のソースアーカイブの読み取り、WAFA 結果バケットへのレポートの書き込みのみ、サービスログの書き込み、オプションの WAFA SNS トピックへの発行を行えます。
-> 訳注: この「評価実行ロール」は、CodeBuild がプロジェクト実行時に引き受ける
-> IAM ロール（`deployment/wafa-stack.yaml` の `WAFARole`）のことです。デプロイ
-> IDとは異なる主体（人ではなく CodeBuild サービス）が使うロールです。
 
 ## 開発
 

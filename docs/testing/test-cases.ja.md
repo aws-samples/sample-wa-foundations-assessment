@@ -1,3 +1,9 @@
+<!-- markdownlint-configure-file {"MD013":false} -->
+<!-- MD013 (line length) is disabled for this file: Japanese prose is kept
+     as single logical lines per paragraph/list item, because a mid-paragraph
+     line break renders as a visible space between adjacent Japanese
+     characters. Re-wrapping at 80 columns would reintroduce that bug. -->
+
 # WAFA テストケース
 
 [English](test-cases.md) | 日本語
@@ -268,12 +274,12 @@ D5 と D6 については、リージョンがプロファイルのみで設定�
 - **行が見つからなくても一覧失敗が可視化される(FR-12.6):** 1 つの OU に対して `ListAccountsForParent` を拒否し、レポートがテーブルの上にカウントが下限値であることとその OU 名を示す Alert を表示すること、CSV のルート行に同じ内容が書かれていること、コンソールにその件数が表示されることを確認する。テーブルをフィルタして影響を受けた行を隠した状態でも Alert が表示され続けることを確認する — 行のメモだけでは不十分です。
 
 ### E13. マップ内のポリシータイプカバレッジ(FR-12.3)
-- RCP が有効化されていない場合、そのセクションが何も表示せず黒く沈黙するのではなく「RCP is not enabled」と表示されることを確認する(両方無効の場合は「SCP and RCP are not enabled」)。
+- RCP が有効化されていない場合、そのセクションが何も表示せず空白のままになるのではなく「RCP is not enabled」と表示されることを確認する(両方無効の場合は「SCP and RCP are not enabled」)。
 - ポリシータイプを有効化または無効化した直後、ルートが `PENDING_ENABLE` または `PENDING_DISABLE` として報告している間: **期待される結果:** そのタイプは `policyTypesNotEnabled` ではなく `policyTypesPending` に表示され、レポート、CSV のルート行、コンソールのすべてが、状態が変化中でありアタッチメントがまだマッピングされていないことを示す。
 - ポリシー検索の失敗は、API の定数ではなく、ポリシーバッジと同じ表記 (例: `Tag: RequireCostCenterTag`)で、レポート、CSV、コンソールのすべてにラベル付けされる。
 - タグまたは Backup ポリシーを有効化してアタッチする。**期待される結果:** CSV の「Other Directly Attached Policies」列と、レポート内のバッジとして表示される。
 - SCP を*アカウント*に直接アタッチする。**期待される結果:** そのアカウントの行に、特別なフラグやオプションなしで表示される。
-- 大規模な組織(数百の OU): **期待される結果:** スロットリングなしで完了し、 `wafa-raw.json` の `policyLookupErrors` が空になる。所要時間と呼び出し数を記録する。アタッチメント検索は OU の数ではなくポリシーの数に応じてのみ増加するはずです。OU の走査は依然として OU ごとに 2 回の呼び出しがかかるため、大規模な組織ではこれが呼び出し数の中心となる。これは制限付きのプールを通じて 1 レベルずつ実行されるため、壁時計時間はその呼び出し数と比較してフラットになることは期待せずに評価してください。
+- 大規模な組織(数百の OU): **期待される結果:** スロットリングなしで完了し、 `wafa-raw.json` の `policyLookupErrors` が空になる。所要時間と呼び出し数を記録する。アタッチメント検索は OU の数ではなくポリシーの数に応じてのみ増加するはずです。OU の走査は依然として OU ごとに 2 回の呼び出しがかかるため、大規模な組織ではこれが呼び出し数の大半を占めます。この走査は制限付きのスレッドプールを使ってレベルごとに実行されるため、実行時間(壁時計時間)は一定にはならず、この呼び出し数に応じて増えるものとして評価してください(OU 数に比例した実行時間の増加は不具合ではありません)。
 - 意図的にスロットリングを発生させる(多数のポリシー、または他の Organizations 呼び出し元と同時に実行する)。**期待される結果:** レポートが「Attached policies may be incomplete」と警告し、影響を受けたポリシータイプまたはポリシーを明示する。何もアタッチされていないかのように空のポリシーリストが表示されることは絶対にない。
 - **AWS からの 2 つの回答が矛盾する場合:** ルートが `ENABLED` と報告しているタイプに対して `ListPolicies` が `PolicyTypeNotEnabledException` または `UnsupportedAPIEndpointException` を返した場合、そのタイプが `policyLookupErrors` にその旨を記載した形で現れることを期待する。absence として報告されてはならない。そうなると、マップはそのタイプが有効だがどこにもアタッチされていないかのように表示され、有効だが未使用のタイプと見分けがつかなくなる(意図的に発生させるのは難しいため、 `src/checks/org_map.py` とそのユニットテストの処理を確認してください)。
 - **コンソールの警告量:** OU やポリシーに関する警告が多数ある場合、コンソールは最大 10 件まで表示し、何件が省略されたかを示し、チェック結果テーブルがプロンプトの上に依然として表示されることを確認する。すべての警告は HTML レポートと CSV には必ず残っている必要がある。

@@ -1,3 +1,9 @@
+<!-- markdownlint-configure-file {"MD013":false} -->
+<!-- MD013 (line length) is disabled for this file: Japanese prose is kept
+     as single logical lines per paragraph/list item, because a mid-paragraph
+     line break renders as a visible space between adjacent Japanese
+     characters. Re-wrapping at 80 columns would reintroduce that bug. -->
+
 # コントリビューションガイドライン
 
 [English](CONTRIBUTING.md) | 日本語
@@ -66,7 +72,7 @@ Pull Request を送るには、以下の手順で行ってください。
    cfn-lint deployment/wafa-stack.yaml
    ```
 
-   WAFA は**読み取り専用**のツールです。read / describe / list の AWS API のみを呼び出し、AWS 環境を変更することは決してありません。コードと `deployment/wafa-stack.yaml` の IAM ロールの両方で、この不変条件を守ってください。
+   WAFA は**読み取り専用**のツールです。read / describe / list の AWS API のみを呼び出すものとし、AWS 環境を変更する操作を追加してはなりません。(ただし、WAFA 自身が結果を WAFA の結果バケットへ書き込む、サービスログを書き込む、オプションの SNS トピックへ発行するといった、WAFA 専用リソースへの書き込みは例外です。)コードと `deployment/wafa-stack.yaml` の IAM ロールの両方で、この不変条件を守ってください。
 
    チェックを追加または変更する場合は、[CLAUDE.md](CLAUDE.md) に記載されているチェックの契約(check contract)に従ってください。各チェックは、安定した `check` 名を持つフラットな辞書を返し、本体を `try/except` でラップし、例外を発生させる代わりに失敗を `status: "error"` として報告します。チェック名を変更する場合は、`src/checks/maturity.py` のレベル一覧と `src/report/html_report.py` の `CAPABILITY_AXES` も更新してください。どちらもチェックを正確な名前の文字列で参照しています。新規または変更したチェックは `.kiro/specs/` の仕様と整合させてください。
 
