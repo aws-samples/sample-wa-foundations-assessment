@@ -78,12 +78,12 @@ WAFA is inspired by the Cloud Foundation Assessment pattern, but its implementat
   - weight: 6, loe: 2, required: true
 
 - FR-3.4: **Log Archive Account Exists**
-  - Logic: from FR-3.3 account list, check if any active account has a normalized `Name` == "logarchive" (case, spaces, hyphens, and underscores ignored)
+  - Logic: from FR-3.3 account list, check if any active account is named "logarchive" after normalization, or has a delimiter-separated role suffix of `logarchive` or `log archive` (case-insensitive; delimiters are spaces, hyphens, or underscores; the role must be the final name token, so a trailing environment token such as `-prod` does not match; account tags are not consulted)
   - Status: "complete" if found, "incomplete" if not
   - weight: 6, loe: 2, required: true
 
 - FR-3.5: **Audit Account Exists**
-  - Logic: from FR-3.3 account list, check if any active account has a normalized `Name` == "audit" OR "securitytooling" (case, spaces, hyphens, and underscores ignored)
+  - Logic: from FR-3.3 account list, check if any active account is named "audit" or "securitytooling" after normalization; has a delimiter-separated role suffix of `audit`, `securitytooling`, or `security tooling`; or ends in a `tooling` token preceded by a `security` or `infosec` token (the role must be the final name token, so a trailing environment token such as `-prod` does not match; account tags are not consulted)
   - Status: "complete" if found, "incomplete" if not
   - weight: 6, loe: 2, required: true
 

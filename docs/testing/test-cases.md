@@ -302,9 +302,16 @@ For each, set up the "good" and "bad" state and confirm status flips correctly.
 - **Edge:** an instance terminated within the last hour does not make "No EC2 instances" incomplete.
 
 ### E4a. Account and OU names (FR-3.3–3.5, FR-3.10–3.12)
-- Accounts named `LogArchive` / `Security_Tooling` and OUs named `SECURITY` or `work-loads` → the
-  matching checks are complete. A suspended or closed "Log Archive" account → incomplete and it is
-  not counted toward "Minimum 4 accounts".
+- Accounts named `LogArchive` / `Security_Tooling`, and OUs named `SECURITY` or `work-loads` → the
+  matching checks are complete.
+- Prefixed accounts ending in the role tokens `logarchive` or `audit` → complete. An account ending
+  in `tooling` → Audit complete only when an earlier delimiter-separated token is `security` or
+  `infosec`; generic developer tooling and fragments such as `catalogarchive` or `auditing` do not
+  match.
+- **Edge:** the role must be the last name token, so a trailing environment token (for example
+  `example-audit-prod` or `example-log-archive-prod`) → incomplete.
+- A suspended or closed "Log Archive" account → incomplete and it is not counted toward "Minimum 4
+  accounts".
 
 ### E5. Cost and Usage Report (FR-7.7, management only)
 - Legacy CUR present → complete; none but a CUR 2.0 Data Export present → complete;

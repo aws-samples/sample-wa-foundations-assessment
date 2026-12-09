@@ -6,7 +6,7 @@ English | [日本語](README.ja.md)
 
 ![License: MIT-0](https://img.shields.io/badge/License-MIT--0-yellow.svg)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
-![Tests](https://img.shields.io/badge/tests-331%20passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-335%20passing-brightgreen.svg)
 
 WAFA is an open-source AWS foundations assessment tool. Its assessment checks
 use read, list, and describe APIs to evaluate organization-level configuration
@@ -69,10 +69,16 @@ multi-account landing zone.
   enabled opt-in Regions even if its default-Region `ListLandingZones` call
   fails. If no Region establishes a result, connection, throttling, and
   permission failures are reported as `error`, not as an absence.
-- Dedicated account and OU checks match names such as `Log Archive`, `Audit`,
-  `Security Tooling`, `Security`, `Workloads`, and `Infrastructure`, ignoring
-  case, spaces, hyphens, and underscores (so `LogArchive` also matches). Only
-  active accounts count; suspended and closed accounts are ignored.
+- Dedicated account checks recognize the exact names `Log Archive`, `Audit`,
+  and `Security Tooling`, plus delimiter-separated role suffixes such as
+  `example-prod-logarchive`, `example-prod-audit`, and
+  `example-infosec-prod-tooling`. The role must be the final name token, so
+  `example-audit-prod` does not match. A `tooling` account satisfies the Audit
+  check only when an earlier token is `security` or `infosec`. Account
+  detection is name-based; account tags are not consulted. Dedicated OU checks
+  match `Security`, `Workloads`, and `Infrastructure`, ignoring case, spaces,
+  hyphens, and underscores. Only active accounts count; suspended and closed
+  accounts are ignored.
 - CloudTrail checks count only trails that are logging, and evaluate each trail
   separately so one unreadable trail does not hide another. Config checks count
   only recorders that are recording and delivery channels whose last
@@ -535,14 +541,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-# Run tests (331 tests)
+# Run tests (335 tests)
 python -m pytest tests/unit/ -v
 
 # Run with coverage
 python -m pytest tests/unit/ --cov=src --cov-report=term-missing
 ```
 
-The current suite contains 331 tests and reports 98% statement coverage.
+The current suite contains 335 tests and reports 98% statement coverage.
 
 ### Report UI
 
@@ -625,7 +631,7 @@ sample-wa-foundations-assessment/
 ├── report-ui/                   # Cloudscape React source for the HTML report
 ├── scripts/                     # Sample report generator
 ├── sample-reports/              # Generated sample report, checks, and org map
-├── tests/unit/                  # 331 pytest tests, 98% coverage
+├── tests/unit/                  # 335 pytest tests, 98% coverage
 ├── deployment/
 │   └── wafa-stack.yaml          # CloudFormation template
 ├── deploy.sh                    # Deployment script
