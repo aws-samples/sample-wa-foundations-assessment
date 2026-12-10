@@ -229,7 +229,10 @@ D5 と D6 については、リージョンがプロファイルのみで設定�
 - **エッジケース:** 直近 1 時間以内に終了したインスタンスは「No EC2 instances」を incomplete にしない。
 
 ### E4a. アカウントと OU の名前(FR-3.3〜3.5、FR-3.10〜3.12)
-- `LogArchive` / `Security_Tooling` という名前のアカウントと、`SECURITY` または `work-loads` という名前の OU → 該当するチェックが complete になる。停止または閉鎖された「Log Archive」アカウント → incomplete となり、「Minimum 4 accounts」にもカウントされない。
+- `LogArchive` / `Security_Tooling` という名前のアカウントと、`SECURITY` または `work-loads` という名前の OU → 該当するチェックが complete になる。
+- 末尾のロールトークンが `logarchive` または `audit` であるプレフィックス付きアカウント → complete。`tooling` で終わるアカウントは、それより前の区切りトークンが `security` または `infosec` の場合のみ Audit が complete になる。汎用の開発用ツーリングや、`catalogarchive`、`auditing` のような断片は一致しない。
+- **エッジケース:** ロールは名前の最後のトークンである必要があるため、末尾に環境トークンが付くもの(例: `example-audit-prod`、`example-log-archive-prod`)→ incomplete。
+- 停止または閉鎖された「Log Archive」アカウント → incomplete となり、「Minimum 4 accounts」にもカウントされない。
 
 ### E5. コストと使用状況レポート(FR-7.7、管理アカウントのみ)
 - レガシー CUR が存在する → complete。レガシー CUR はないが CUR 2.0 の Data Export が存在する → complete。どちらもない → incomplete。レポートがなく API エラーが発生 → error(誤った incomplete にはならない)。

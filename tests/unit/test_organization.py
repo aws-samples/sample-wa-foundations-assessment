@@ -678,6 +678,62 @@ class TestAccountStateAndNames:
             assert check_audit_account()["status"] == "complete"
 
     @patch("src.checks.organization.boto3.client")
+    def test_prefixed_account_role_names_are_recognized(self, mock_client):
+        mock_client.return_value = _org_with_accounts(
+            [
+                {"Id": "1", "Name": "example-corp-prod-logarchive"},
+                {"Id": "2", "Name": "example-corp-infosec-prod-tooling"},
+            ]
+        )
+
+        assert check_log_archive_account()["status"] == "complete"
+        assert check_audit_account()["status"] == "complete"
+
+    @patch("src.checks.organization.boto3.client")
+    def test_role_suffix_variants_are_recognized(self, mock_client):
+        cases = (
+            # (account name, check that should be complete)
+            ("prod-log-archive", check_log_archive_account),
+            ("acme_log_archive", check_log_archive_account),
+            ("acme-security-tooling", check_audit_account),
+            ("acme-securitytooling", check_audit_account),
+            ("acme-security-dev-tooling", check_audit_account),
+            ("prod-audit", check_audit_account),
+        )
+        for name, check in cases:
+            mock_client.return_value = _org_with_accounts([{"Id": "1", "Name": name}])
+            assert check()["status"] == "complete", name
+
+    @patch("src.checks.organization.boto3.client")
+    def test_role_must_be_the_trailing_name_token(self, mock_client):
+        # Documented limitation: the role is matched as a suffix, so a trailing
+        # environment token (e.g. "-prod") prevents a match.
+        for name in (
+            "acme-log-archive-prod",
+            "acme-logarchive-prod",
+            "acme-audit-prod",
+            "audit-prod",
+            "acme-tooling",
+            "infosec-prod",
+        ):
+            mock_client.return_value = _org_with_accounts([{"Id": "1", "Name": name}])
+            assert check_log_archive_account()["status"] == "incomplete", name
+            assert check_audit_account()["status"] == "incomplete", name
+
+    @patch("src.checks.organization.boto3.client")
+    def test_unrelated_account_name_fragments_do_not_count(self, mock_client):
+        mock_client.return_value = _org_with_accounts(
+            [
+                {"Id": "1", "Name": "catalogarchive"},
+                {"Id": "2", "Name": "auditing"},
+                {"Id": "3", "Name": "example-corp-developer-tooling"},
+            ]
+        )
+
+        assert check_log_archive_account()["status"] == "incomplete"
+        assert check_audit_account()["status"] == "incomplete"
+
+    @patch("src.checks.organization.boto3.client")
     def test_ou_names_are_normalized(self, mock_client):
         client = MagicMock()
         client.list_roots.return_value = {"Roots": [{"Id": "r-1"}]}

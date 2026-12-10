@@ -4,7 +4,7 @@
 
 [English](README.md) | 日本語
 
-![License: MIT-0](https://img.shields.io/badge/License-MIT--0-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg) ![Tests](https://img.shields.io/badge/tests-331%20passing-brightgreen.svg)
+![License: MIT-0](https://img.shields.io/badge/License-MIT--0-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg) ![Tests](https://img.shields.io/badge/tests-335%20passing-brightgreen.svg)
 
 WAFA はオープンソースの AWS Foundation 評価ツールです。評価チェックは read / list / describe 系の API を使用し、評価を実行したアカウントの組織レベル設定と選択したリソースを評価します。対応可能な HTML 成熟度レポートを、優先づけられた改善提案とともに生成します。
 
@@ -49,7 +49,7 @@ WAFA を、ランディングゾーン成熟度のベンチマーク、Well-Arch
 - リージョンチェックは、デフォルトで有効なリージョン (`opt-in-not-required`)と、アカウントが有効化したオプトインリージョン (`opted-in`)を検査します。有効化されていないオプトインリージョンはスキップされます。
 - リージョンチェックは、いずれかのリージョンでリソースが見つかった場合、検査できないリージョンがある場合(例えば SCP によって拒否された場合)でもその結果を使用します。何も見つからず、かつ少なくとも 1 つのリージョンを検査できなかった場合、そのチェックは `error` を報告し、検査できなかったリージョンを明示します。
 - IAM Identity Center と Control Tower は、AWS SDK のエンドポイントデータがそのサービスをそのリージョンで提供していないことを示す場合にのみ、そのリージョンをスキップします。Control Tower は、デフォルトリージョンでの `ListLandingZones` 呼び出しが失敗しても、有効化されたオプトインリージョンを検索します。いずれのリージョンでも結果が確定しない場合、接続エラー、スロットリング、権限エラーは「存在しない」ではなく `error` として報告されます。
-- 専用のアカウントおよび OU チェックは、大文字小文字、スペース、ハイフン、アンダースコアを無視して `Log Archive`、`Audit`、`Security Tooling`、 `Security`、`Workloads`、`Infrastructure` のような名前に一致します (そのため `LogArchive` も一致します)。カウント対象はアクティブなアカウントのみで、停止(suspended)および閉鎖(closed)されたアカウントは無視されます。
+- 専用アカウントのチェックは、正確な名前 `Log Archive`、`Audit`、`Security Tooling` に加えて、`example-prod-logarchive`、`example-prod-audit`、`example-infosec-prod-tooling` のように区切り文字(スペース、ハイフン、アンダースコア)で区切られたロール接尾辞を認識します。ロールは名前の最後のトークンである必要があるため、`example-audit-prod` は一致しません。`tooling` アカウントが Audit チェックを満たすのは、それより前のトークンが `security` または `infosec` の場合のみです。アカウントの検出は名前に基づいており、アカウントタグは参照しません。専用 OU のチェックは、大文字小文字、スペース、ハイフン、アンダースコアを無視して `Security`、`Workloads`、`Infrastructure` に一致します。カウント対象はアクティブなアカウントのみで、停止(suspended)および閉鎖(closed)されたアカウントは無視されます。
 - CloudTrail チェックは、ロギング中のトレイルのみをカウントします。また、各トレイルを個別に評価するため、1 つの読み取り不能なトレイルが他のトレイルの評価を阻害しません。Config チェックは、記録中(recording)のレコーダーと、直近の構成履歴またはスナップショットの配信が成功している配信チャネルのみをカウントします。EC2 チェックは終了済みインスタンスを無視します。
 - メンバーアカウントおよびスタンドアロンアカウントのレポートは、Next Steps として実行されたチェックのみを一覧表示し、実行されたチェックのみを使ってケイパビリティカバレッジをスコアリングします。AWS Organizations を照会できない場合、WAFA は限定チェックを実行し、アカウントタイプを不明(unknown)として報告します。
 - `python -m src.main` は、すべてのチェックが `error` を返した場合のみ非ゼロ終了します。CodeBuild ではこれによりビルドが失敗としてマークされ、オプションの SNS メール通知も完了ではなく失敗を報告します。
@@ -387,14 +387,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-# テストの実行(331 件のテスト)
+# テストの実行(335 件のテスト)
 python -m pytest tests/unit/ -v
 
 # カバレッジ付きで実行
 python -m pytest tests/unit/ --cov=src --cov-report=term-missing
 ```
 
-現在のテストスイートには 331 件のテストが含まれ、ステートメントカバレッジは 98% です。
+現在のテストスイートには 335 件のテストが含まれ、ステートメントカバレッジは 98% です。
 
 ### レポート UI
 
@@ -462,7 +462,7 @@ sample-wa-foundations-assessment/
 ├── report-ui/                   # HTML レポート用の Cloudscape React ソース
 ├── scripts/                     # サンプルレポート生成ツール
 ├── sample-reports/              # 生成されたサンプルレポート、チェック、組織マップ
-├── tests/unit/                  # 331 件の pytest テスト、カバレッジ 98%
+├── tests/unit/                  # 335 件の pytest テスト、カバレッジ 98%
 ├── deployment/
 │   └── wafa-stack.yaml          # CloudFormation テンプレート
 ├── deploy.sh                    # デプロイスクリプト

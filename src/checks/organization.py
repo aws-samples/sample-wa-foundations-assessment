@@ -21,6 +21,39 @@ def _normalize_name(name):
     return re.sub(r"[\s_-]+", "", name or "").lower()
 
 
+def _name_tokens(name):
+    """Return lowercase name tokens separated by spaces, hyphens, or underscores."""
+    return [token for token in re.split(r"[\s_-]+", (name or "").lower()) if token]
+
+
+def _is_log_archive_name(name):
+    """Return whether an account name identifies the Log Archive role."""
+    if _normalize_name(name) == "logarchive":
+        return True
+
+    tokens = _name_tokens(name)
+    return bool(
+        tokens and (tokens[-1] == "logarchive" or tokens[-2:] == ["log", "archive"])
+    )
+
+
+def _is_audit_name(name):
+    """Return whether an account name identifies the Audit/Security Tooling role."""
+    if _normalize_name(name) in ("audit", "securitytooling"):
+        return True
+
+    tokens = _name_tokens(name)
+    if not tokens:
+        return False
+    if tokens[-1] in ("audit", "securitytooling"):
+        return True
+    if tokens[-2:] == ["security", "tooling"]:
+        return True
+    return tokens[-1] == "tooling" and any(
+        token in ("security", "infosec") for token in tokens[:-1]
+    )
+
+
 def _is_active(account):
     """Return True unless the account is suspended, closing, or closed.
 
@@ -123,7 +156,7 @@ def check_log_archive_account():
         client = boto3.client("organizations")
         accounts = _list_active_accounts(client)
 
-        found = any(_normalize_name(a.get("Name")) == "logarchive" for a in accounts)
+        found = any(_is_log_archive_name(a.get("Name")) for a in accounts)
         return {
             "check": "Log Archive account exists",
             "description": "A dedicated Log Archive account should exist for centralized logging.",
@@ -152,10 +185,7 @@ def check_audit_account():
         client = boto3.client("organizations")
         accounts = _list_active_accounts(client)
 
-        found = any(
-            _normalize_name(a.get("Name")) in ("audit", "securitytooling")
-            for a in accounts
-        )
+        found = any(_is_audit_name(a.get("Name")) for a in accounts)
         return {
             "check": "Audit account exists",
             "description": "A dedicated Audit or Security Tooling account should exist.",
