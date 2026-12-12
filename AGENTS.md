@@ -131,7 +131,8 @@ python -m pytest tests/unit/ \
 python -m pip_audit -r requirements-dev.txt
 cfn-lint deployment/*.yaml
 
-npx --yes markdownlint-cli2 README.md AGENTS.md
+npx --yes markdownlint-cli2 README.md AGENTS.md README.ja.md \
+  CONTRIBUTING.ja.md docs/testing/test-cases.ja.md
 git diff --check
 
 # When report-ui/ or src/report/assets/ changed:
